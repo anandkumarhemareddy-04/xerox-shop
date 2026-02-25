@@ -1,0 +1,40 @@
+@app.route('/sell_item', methods=['GET', 'POST'])
+def sell_item():
+    if 'user' not in session:
+        return redirect('/login')
+
+    conn = sqlite3.connect('shop.db')
+    c = conn.cursor()
+
+    if request.method == 'POST':
+        item_id = request.form['item_id']
+        quantity_sold = int(request.form['quantity'])
+
+        c.execute("SELECT name, quantity, price FROM items WHERE id=?", (item_id,))
+        item = c.fetchone()
+
+        if item:
+            name, stock, price = item
+
+            if quantity_sold <= stock:
+                total_amount = float(price) * quantity_sold
+
+                new_stock = stock - quantity_sold
+                c.execute("UPDATE items SET quantity=? WHERE id=?",
+                          (new_stock, item_id))
+
+                c.execute("INSERT INTO income (amount, description, date) VALUES (?, ?, ?)",
+                          (total_amount, f"Sold {name} ({quantity_sold})", date.today()))
+
+                conn.commit()
+                conn.close()
+                return redirect('/')
+            else:
+                conn.close()
+                return "Not enough stock!"
+
+    c.execute("SELECT id, name FROM items")
+    items = c.fetchall()
+    conn.close()
+
+    return render_template('sell_item.html', items=items)

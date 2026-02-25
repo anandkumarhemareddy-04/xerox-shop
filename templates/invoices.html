@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3>All Invoices</h3>
+
+<table class="table table-bordered shadow mt-3">
+    <thead class="table-dark">
+        <tr>
+            <th>Invoice ID</th>
+            <th>Description</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for sale in sales %}
+        <tr>
+            <td>{{ sale[0] }}</td>
+            <td>{{ sale[1] }}</td>
+            <td>₹ {{ sale[2] }}</td>
+            <td>{{ sale[3] }}</td>
+            <td>
+                <a href="/invoice/{{ sale[0] }}" class="btn btn-sm btn-primary">
+                    View
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
